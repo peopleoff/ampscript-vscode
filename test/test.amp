@@ -1,0 +1,54 @@
+%%[
+    /* This is an AMPscript code block */
+]%%
+
+<p>This is HTML content outside of AMPscript blocks.</p>
+
+%%[
+    /* This is a sample AMPscript file to test syntax highlighting and hover */
+    
+    VAR @firstName, @lastName, @fullName, @currentDate, @formattedDate
+    SET @firstName = "John"
+    SET @lastName = "Doe"
+    
+    /* Using the Concat function to combine strings */
+    SET @fullName = Concat(@firstName, " ", @lastName)
+    
+    /* Using the Now function to get current date */
+    SET @currentDate = Now()
+    SET @formattedDate = FormatDate(@currentDate, "MMMM d, yyyy")
+    
+    IF @firstName == "John" THEN
+      OutputLine(Concat("Hello, ", @fullName))
+      OutputLine(Concat("Today is ", @formattedDate))
+      ELSE
+      OutputLine("Unknown user")
+      ENDIF
+      
+      /* Example of using Lookup function */
+      VAR @email, @status
+      SET @email = Lookup("Subscribers", "EmailAddress", "SubscriberKey", "12345")
+]%%
+
+]%%
+
+<div>Another HTML section with an inline AMPscript: %%=v(@firstName)=%%</div>
+
+%% This is a single-line comment, not a code block %%
+
+%%[
+    /* Demonstrating more AMPscript functions */
+    VAR @rowset, @row, @rowCount, @i
+    
+    SET @rowset = LookupRows("Subscribers", "Status", "Active")
+    SET @rowCount = RowCount(@rowset)
+    
+    IF @rowCount > 0 THEN
+      FOR @i = 1 TO @rowCount DO
+      SET @row = Row(@rowset, @i)
+      OutputLine(Concat("Email: ", Field(@row, "EmailAddress")))
+      NEXT @i
+      ENDIF
+]%%
+
+]%%

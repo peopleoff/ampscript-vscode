@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>AMPscript Tag-Based Syntax Test</title>
+</head>
+<body>
+    <h1>AMPscript Tag-Based Syntax Example</h1>
+    
+    
+    %%[
+        VAR @traditionalVar
+        SET @traditionalVar = "Traditional AMPscript Block"
+    ]%%
+
+    
+    <p>Value from traditional syntax: %%=v(@traditionalVar)=%%</p>
+    
+    
+    <script runat="server" language="ampscript">
+        VAR @tagVar, @country
+        SET @tagVar = "Tag-Based AMPscript"
+        SET @country = Uppercase([CountryCode])
+        
+        IF (@country == "US" OR @country == "CA") THEN
+            SET @free_shipping = true
+            ELSE
+            SET @free_shipping = false
+            ENDIF
+
+    
+    
+    </script>
+    
+    <p>Value from tag syntax: %%=v(@tagVar)=%%</p>
+    
+    
+    <script runat="server">
+    var ssjs_variable = "SSJS Variable";
+    var products = Platform.Function.LookupRows('Products', 'Active', true);
+    var numProducts = products.length;
+    
+    // JavaScript syntax highlighting
+    for (var i = 0; i < numProducts; i++) {
+        var product = products[i];
+        if (product.Price > 100) {
+            // Do something with premium products
+            Write('<p>Premium product: ' + product.Name + '</p>');
+            }
+        }
+    
+    function calculateDiscount(price) {
+        return price * 0.9; // 10% discount
+        }
+
+    
+    
+    </script>
+    
+    %%[
+        SET @row = Row(@articles, @i)
+        SET @title = Field(@row, "Title")
+        SET @url = Field(@row, "URL")
+        IF @articleCount > 0 THEN
+            FOR @i = 1 TO @articleCount DO
+            SET @row = Row(@articles, @i)
+            SET @title = Field(@row, "Title")
+            SET @url = Field(@row, "URL")
+            SET @category = Field(@row, "Category")
+    ]%%
+        <script runat="server" language="ampscript">
+        
+
+        </script>
+        
+        <p>Today's date: %%=v(@formattedDate)=%%</p>
+    </div>
+</body>
+</html>

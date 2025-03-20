@@ -1,0 +1,186 @@
+{
+  "scopeName": "text.html.ampscript.injection",
+  "injectionSelector": "L:text.html.basic -comment",
+  "patterns": [
+    {
+      "include": "#ampscript-block"
+    },
+    {
+      "include": "#ampscript-inline"
+    },
+    {
+      "include": "#ampscript-script-tag"
+    },
+    {
+      "include": "#ssjs-script-tag"
+    }
+  ],
+  "repository": {
+    "ampscript-script-tag": {
+      "name": "meta.embedded.block.ampscript",
+      "begin": "(<)(script)\\s+(runat\\s*=\\s*[\"']server[\"'])\\s+(language\\s*=\\s*[\"']ampscript[\"'])[^>]*>",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.html" },
+        "2": { "name": "entity.name.tag.script.html" },
+        "3": { "name": "entity.other.attribute-name.html" },
+        "4": { "name": "entity.other.attribute-name.html" }
+      },
+      "end": "(</)(script)(>)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.html" },
+        "2": { "name": "entity.name.tag.script.html" },
+        "3": { "name": "punctuation.definition.tag.html" }
+      },
+      "contentName": "source.ampscript",
+      "patterns": [
+        { "include": "#ampscript-keywords" },
+        { "include": "#ampscript-strings" },
+        { "include": "#ampscript-functions" },
+        { "include": "#ampscript-variables" },
+        { "include": "#ampscript-operators" },
+        { "include": "#ampscript-numbers" },
+        { "include": "#ampscript-comments" }
+      ]
+    },
+    "ssjs-script-tag": {
+      "name": "meta.embedded.block.js",
+      "begin": "(<)(script)\\s+(runat\\s*=\\s*[\"']server[\"'])(?!\\s+language\\s*=\\s*[\"']ampscript[\"'])[^>]*>",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.html" },
+        "2": { "name": "entity.name.tag.script.html" },
+        "3": { "name": "entity.other.attribute-name.html" }
+      },
+      "end": "(</)(script)(>)",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.html" },
+        "2": { "name": "entity.name.tag.script.html" },
+        "3": { "name": "punctuation.definition.tag.html" }
+      },
+      "contentName": "source.js",
+      "patterns": [
+        { "include": "source.js" }
+      ]
+    },
+    "ampscript-block": {
+      "name": "meta.embedded.block.ampscript",
+      "begin": "(%%\\[)",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.embedded.begin.ampscript" }
+      },
+      "end": "(\\]%%)",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.embedded.end.ampscript" }
+      },
+      "contentName": "source.ampscript",
+      "patterns": [
+        { "include": "#ampscript-keywords" },
+        { "include": "#ampscript-strings" },
+        { "include": "#ampscript-functions" },
+        { "include": "#ampscript-variables" },
+        { "include": "#ampscript-operators" },
+        { "include": "#ampscript-numbers" },
+        { "include": "#ampscript-comments" }
+      ]
+    },
+    "ampscript-keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.ampscript",
+          "match": "(?i)\\b(IF|THEN|ELSE|ELSEIF|ENDIF|FOR|DO|NEXT|WHILE|SET|VAR)\\b"
+        }
+      ]
+    },
+    "ampscript-strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.ampscript",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.ampscript",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.ampscript",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.ampscript",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "ampscript-functions": {
+      "patterns": [
+        {
+          "name": "support.function.ampscript",
+          "match": "(?i)\\b(Add|AddObjectArrayItem|AttachFile|AttributeValue|Base64Decode|Base64Encode|BeginImpressionRegion|BuildOptionList|BuildRowSetFromString|BuildRowSetFromXML|Char|ClaimRow|ClaimRowValue|Concat|ContentArea|ContentAreaByName|ContentBlockByID|ContentBlockByKey|ContentBlockByName|ContentImageByID|ContentImageByKey|ContentImageByName|ContentLink|ContentLinkByID|ContentLinkByKey|ContentLinkByName|CreateObject|CreateSmsConversation|DateAdd|DateDiff|DateParse|DatePart|DecryptSymmetric|DeleteDE|EncryptSymmetric|EndImpressionRegion|ExecuteFilter|ExecuteFilterOrderedRows|Field|Format|FormatCurrency|FormatDate|FormatNumber|GetPublishedBlocks|GetValue|GUID|HTTPGet|HTTPPost|HTTPRequestHeader|IIf|InvokeCreate|InvokeDelete|InvokeExecute|InvokePerform|InvokeRetrieve|InvokeUpdate|IsEmailAddress|IsNull|IsNullDefault|IsPhoneNumber|Length|LiveContentMicrositeURL|Lookup|LookupOrderedRows|LookupRows|Mod|Multiply|Now|Output|OutputLine|Random|Redirect|RedirectTo|RegExMatch|Replace|ReplaceList|RequestParameter|RetrieveSalesforceObjects|Row|RowCount|SetObjectProperty|SetSmsConversationNextKeyword|SetValue|SHA256|SHA512|StringToDate|StringToHex|Substring|SystemDateToLocalDate|TransformXML|TreatAsContent|TreatAsContentArea|Trim|UpsertContacts|UpsertData|UpsertDE|URLEncode|V|WAT|WATP)\\b"
+        }
+      ]
+    },
+    "ampscript-variables": {
+      "patterns": [
+        {
+          "name": "variable.other.ampscript",
+          "match": "@[a-zA-Z_][a-zA-Z0-9_]*"
+        }
+      ]
+    },
+    "ampscript-operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.ampscript",
+          "match": "(?i)\\b(AND|OR|NOT|==|!=|>|<|>=|<=|\\+|-|\\*|/)\\b"
+        }
+      ]
+    },
+    "ampscript-numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.ampscript",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "ampscript-comments": {
+      "patterns": [
+        {
+          "name": "comment.line.percentage.ampscript",
+          "match": "%%(?!\\[)(?!=).*$"
+        },
+        {
+          "name": "comment.block.ampscript",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "ampscript-inline": {
+      "name": "meta.embedded.inline.ampscript",
+      "begin": "(%%=)",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.embedded.begin.ampscript" }
+      },
+      "end": "(=%%)",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.embedded.end.ampscript" }
+      },
+      "contentName": "source.ampscript",
+      "patterns": [
+        { "include": "#ampscript-keywords" },
+        { "include": "#ampscript-strings" },
+        { "include": "#ampscript-functions" },
+        { "include": "#ampscript-variables" },
+        { "include": "#ampscript-operators" },
+        { "include": "#ampscript-numbers" },
+        { "include": "#ampscript-comments" }
+      ]
+    }
+  }
+}

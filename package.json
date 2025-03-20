@@ -1,0 +1,98 @@
+{
+  "name": "ampscript",
+  "displayName": "AMPscript Support",
+  "description": "Syntax highlighting, IntelliSense and hover info for Salesforce Marketing Cloud AMPscript",
+  "version": "0.7.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "html-amp",
+        "aliases": [
+          "HTML+AMPscript",
+          "html-ampscript",
+          "ampscript"
+        ],
+        "extensions": [
+          ".amp",
+          ".html.amp",
+          ".amp.html",
+          ".htmlamp"
+        ],
+        "configuration": "./html-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "html-amp",
+        "scopeName": "text.html.ampscript",
+        "path": "./syntaxes/html-ampscript.tmLanguage.json",
+        "embeddedLanguages": {
+          "source.ampscript": "ampscript",
+          "meta.embedded.block.ampscript": "ampscript",
+          "meta.embedded.inline.ampscript": "ampscript",
+          "text.html.basic": "html",
+          "source.js": "javascript"
+        }
+      },
+      {
+        "injectTo": [
+          "text.html.basic"
+        ],
+        "scopeName": "text.html.ampscript.injection",
+        "path": "./syntaxes/ampscript-html-injection.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "AMPscript",
+      "properties": {
+        "ampscript.format.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable/disable format on save for AMPscript files"
+        },
+        "ampscript.format.indentSize": {
+          "type": "integer",
+          "default": 4,
+          "description": "Indentation size for AMPscript code"
+        }
+      }
+    }
+  },
+  "activationEvents": [
+    "onLanguage:html-amp"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./dist",
+    "watch": "tsc -watch -p ./dist",
+    "test": "node ./out/test/runTest.js"
+  },
+  "keywords": [
+    "ampscript",
+    "salesforce",
+    "marketing cloud"
+  ],
+  "author": "Ruslan Belyy",
+  "publisher": "ruslanbelyy",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/peopleoff/ampscript-vscode.git"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/vscode": "^1.96.0",
+    "typescript": "^5.8.2",
+    "vscode-test": "^1.6.1"
+  },
+  "dependencies": {
+    "node-html-parser": "^7.0.1"
+  }
+}
