@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
  * @param indentSize Size of indentation
  * @returns Formatted AMPscript code
  */
-function formatAMPscript(code: string, indentSize: number): string {
+export function formatAMPscript(code: string, indentSize: number): string {
     try {
         const lines = code.split(/\r?\n/);
         const formattedLines: string[] = [];
@@ -76,7 +76,7 @@ function formatAMPscript(code: string, indentSize: number): string {
  * @param indentSize Size of indentation
  * @returns Formatted JavaScript code
  */
-function formatJavaScript(code: string, indentSize: number): string {
+export function formatJavaScript(code: string, indentSize: number): string {
     try {
         // Simple indentation-based formatter for JavaScript
         const lines = code.split(/\r?\n/);
@@ -139,7 +139,7 @@ function formatJavaScript(code: string, indentSize: number): string {
  * @param options Formatting options
  * @returns The formatted text
  */
-function formatMixedContent(text: string, options: vscode.FormattingOptions): string {
+export function formatMixedContent(text: string, options: vscode.FormattingOptions): string {
     try {
         const indentSize = options.insertSpaces ? options.tabSize : 4;
         let result = text;
