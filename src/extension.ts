@@ -94,52 +94,77 @@ export function activate(context: vscode.ExtensionContext) {
     // Parse the current document for variable declarations
     function parseDocumentVariables(document: vscode.TextDocument): VariableTracker {
         const tracker = new VariableTracker();
-        
-        // Define regex for VAR and SET statements
-        const varRegex = /(?:VAR\s+)(@\w+)(?:\s*,\s*@\w+)*/gi;
-        const setRegex = /(?:SET\s+)(@\w+)(?:\s*=\s*)(.+?)(?:\s*$|\s*(?:\/\/|$))/gi;
-        
-        // Find all VAR declarations
-        const text = document.getText();
-        let match;
-        
-        // Find VAR statements
-        while ((match = varRegex.exec(text)) !== null) {
-            // Extract variable names (handling multiple vars in one statement)
-            const varLine = match[0];
-            const varNames = varLine.replace(/VAR\s+/i, '').split(',').map(n => n.trim());
-            
-            // Add each variable to the tracker
-            for (const varName of varNames) {
-                if (varName.startsWith('@')) {
-                    const position = document.positionAt(match.index);
-                    const location = new vscode.Location(document.uri, new vscode.Position(position.line, position.character));
-                    tracker.addVariable(varName, location);
+
+        try {
+            // Define regex for VAR and SET statements
+            // Match VAR statements: VAR @var1, @var2, @var3
+            const varRegex = /\bVAR\s+(@\w+(?:\s*,\s*@\w+)*)/gi;
+
+            // Match SET statements: SET @var = value
+            // Capture up to newline, ]%%, or block comment to avoid crossing boundaries
+            // Using non-greedy match and stopping at common delimiters
+            const setRegex = /\bSET\s+(@\w+)\s*=\s*([^\r\n]+?)(?=\s*(?:\r?\n|]%%|$))/gi;
+
+            // Find all VAR declarations
+            const text = document.getText();
+            let match;
+
+            // Find VAR statements
+            while ((match = varRegex.exec(text)) !== null) {
+                // Extract all variable names from the match
+                const varDeclaration = match[1];
+                const varNames = varDeclaration.split(',').map(n => n.trim());
+
+                // Add each variable to the tracker
+                for (const varName of varNames) {
+                    if (varName.startsWith('@')) {
+                        const position = document.positionAt(match.index);
+                        const location = new vscode.Location(document.uri, new vscode.Position(position.line, position.character));
+                        tracker.addVariable(varName, location);
+                    }
                 }
             }
-        }
-        
-        // Find SET statements
-        while ((match = setRegex.exec(text)) !== null) {
-            const varName = match[1];
-            const varValue = match[2].trim();
-            
-            const position = document.positionAt(match.index);
-            const location = new vscode.Location(document.uri, new vscode.Position(position.line, position.character));
-            
-            // Try to determine the type based on the value
-            let type = 'unknown';
-            if (varValue.startsWith('"') || varValue.startsWith("'")) {
-                type = 'string';
-            } else if (!isNaN(Number(varValue))) {
-                type = 'number';
-            } else if (varValue.toLowerCase() === 'true' || varValue.toLowerCase() === 'false') {
-                type = 'boolean';
+
+            // Find SET statements
+            while ((match = setRegex.exec(text)) !== null) {
+                const varName = match[1];
+                const varValue = match[2].trim();
+
+                // Skip empty values
+                if (!varValue) {
+                    continue;
+                }
+
+                const position = document.positionAt(match.index);
+                const location = new vscode.Location(document.uri, new vscode.Position(position.line, position.character));
+
+                // Try to determine the type based on the value
+                let type = 'unknown';
+
+                // Check for string literals (accounting for both quote types)
+                if ((varValue.startsWith('"') && varValue.endsWith('"')) ||
+                    (varValue.startsWith("'") && varValue.endsWith("'"))) {
+                    type = 'string';
+                }
+                // Check for numeric values
+                else if (/^-?\d+\.?\d*$/.test(varValue)) {
+                    type = 'number';
+                }
+                // Check for boolean values
+                else if (/^(true|false)$/i.test(varValue)) {
+                    type = 'boolean';
+                }
+                // Check for function calls
+                else if (/^\w+\s*\(/.test(varValue)) {
+                    type = 'function';
+                }
+
+                tracker.addVariable(varName, location, type, varValue);
             }
-            
-            tracker.addVariable(varName, location, type, varValue);
+        } catch (error) {
+            console.error('Error parsing document variables:', error);
         }
-        
+
         return tracker;
     }
 
@@ -166,6 +191,14 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.workspace.onDidChangeTextDocument(event => {
         if (supportedLanguages.includes(event.document.languageId)) {
             updateDocumentVariables(event.document);
+        }
+    }, null, context.subscriptions);
+
+    // Clean up variables when document is closed to prevent memory leaks
+    vscode.workspace.onDidCloseTextDocument(document => {
+        const uri = document.uri.toString();
+        if (documentVariables.has(uri)) {
+            documentVariables.delete(uri);
         }
     }, null, context.subscriptions);
 

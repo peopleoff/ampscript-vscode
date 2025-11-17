@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { parse as parseHTML } from 'node-html-parser';
 
 /**
  * Format AMPscript code with proper indentation
@@ -28,7 +27,8 @@ function formatAMPscript(code: string, indentSize: number): string {
             }
 
             // Check for closing blocks that should reduce indent BEFORE indenting the line
-            if (/^(?:ENDIF|ELSE|ELSEIF|NEXT)\b/i.test(line)) {
+            // Handles: ENDIF, ELSE, ELSEIF, NEXT, CATCH, ENDTRY
+            if (/^(?:ENDIF|ELSE|ELSEIF|NEXT|CATCH|ENDTRY)\b/i.test(line)) {
                 indentLevel = Math.max(1, indentLevel - 1);
             }
 
@@ -36,7 +36,19 @@ function formatAMPscript(code: string, indentSize: number): string {
             formattedLines.push(indentChar.repeat(indentLevel) + line);
 
             // Check for opening blocks that should increase indent AFTER adding the line
-            if (/(?:IF|ELSEIF|ELSE)\b.*\bTHEN\b|^\bFOR\b.*\bDO\b/i.test(line) && !/\bENDIF\b|\bNEXT\b/i.test(line)) {
+            // Handles: IF...THEN, ELSEIF...THEN, ELSE...THEN, FOR...DO, TRY, CATCH
+            const shouldIndent = (
+                // IF/ELSEIF/ELSE with THEN
+                (/(?:IF|ELSEIF|ELSE)\b.*\bTHEN\b/i.test(line) && !/\bENDIF\b/i.test(line)) ||
+                // FOR...DO loops
+                (/^\bFOR\b.*\bDO\b/i.test(line) && !/\bNEXT\b/i.test(line)) ||
+                // TRY block
+                (/^\bTRY\b/i.test(line) && !/\bENDTRY\b/i.test(line)) ||
+                // CATCH block
+                (/^\bCATCH\b/i.test(line) && !/\bENDTRY\b/i.test(line))
+            );
+
+            if (shouldIndent) {
                 indentLevel++;
             }
         }
