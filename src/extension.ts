@@ -223,7 +223,7 @@ export function activate(context: vscode.ExtensionContext) {
         supportedLanguages,
         {
             provideCompletionItems(document, position, token, context) {
-                const linePrefix = document.lineAt(position).text.substr(0, position.character);
+                const linePrefix = document.lineAt(position).text.substring(0, position.character);
                 
                 // Check if we're typing a variable (starts with @)
                 if (!linePrefix.endsWith('@') && !/@\w*$/.test(linePrefix)) {

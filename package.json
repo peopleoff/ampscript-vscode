@@ -70,8 +70,8 @@
   "main": "./dist/extension.js",
   "scripts": {
     "vscode:prepublish": "npm run compile",
-    "compile": "tsc -p ./dist",
-    "watch": "tsc -watch -p ./dist",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
     "test": "node ./out/test/runTest.js"
   },
   "keywords": [
